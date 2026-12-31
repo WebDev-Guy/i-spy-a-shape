@@ -1150,3 +1150,144 @@ header {
     display: none;
 }
 
+/* Phones (portrait and short landscape): the header takes its own space above
+   the board, so it covers neither the game controls nor any shapes. */
+@media (max-width: 480px), (orientation: landscape) and (max-height: 500px) and (max-width: 960px) {
+    .game-container {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        height: 100dvh; /* stay inside the browser's toolbars */
+        background-color: #f4f4f4;
+    }
+
+    .ui-overlay {
+        position: relative;
+        order: -1;
+    }
+
+    /* Important: the game script sets a minimum size on the board itself */
+    #game-board {
+        position: relative;
+        flex: 1;
+        height: auto !important;
+        min-height: 0 !important;
+    }
+
+    .ui-overlay header {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        column-gap: 16px;
+        /* The gap below leaves room for the corners of rotated shapes */
+        padding: 0 0 28px;
+    }
+
+    /* Top row: attempts, timer and Stop Game. It wraps, rather than running off
+       screen, if a font comes out wider. */
+    .score-container {
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 6px 4px;
+    }
+
+    .score-container .game-stats {
+        gap: 4px;
+    }
+
+    .score-container .attempts-display,
+    .score-container .timer-bubble {
+        padding: 3px 5px;
+        font-size: 0.8rem;
+        white-space: nowrap;
+    }
+
+    .score-container p {
+        font-size: 0.8rem;
+    }
+
+    .score-container span {
+        min-width: 0;
+        margin-left: 0;
+        padding: 0.1rem 0.2rem;
+    }
+
+    .score-container .hearts-container {
+        font-size: 0.9rem;
+    }
+
+    #quit-game-button {
+        padding: 8px 6px;
+        font-size: 0.8rem;
+        white-space: nowrap;
+    }
+
+    /* Below it: score, then the target banner */
+    .score-display-centered {
+        position: static;
+        width: 100%;
+        padding: 0 0 6px;
+    }
+
+    .score-display-centered p {
+        padding: 2px 14px;
+        font-size: 1.1rem;
+        border-top: 3px solid #ffffff;
+        border-radius: 15px;
+    }
+
+    .target-shape-container {
+        position: relative;
+        top: 0;
+        left: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 18px;
+        width: auto;
+        margin: 0;
+        padding: 4px 12px;
+        border-top: 3px solid #6357a1;
+        border-radius: 12px;
+    }
+
+    .target-shape-container h2 {
+        max-width: 10.5em;
+        margin: 0;
+        font-size: 1rem;
+    }
+
+    .target-shape-container #target-shape {
+        width: auto;
+        min-width: 60px;
+        height: 60px;
+        margin: 0;
+    }
+}
+
+/* Short landscape: score beside the banner, to leave the board more height */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 960px) {
+    /* Shapes are drawn larger here than in portrait */
+    .ui-overlay header {
+        padding-bottom: 32px;
+    }
+
+    .score-display-centered {
+        width: auto;
+        padding: 0;
+    }
+
+    .target-shape-container #target-shape {
+        min-width: 70px;
+        height: 70px;
+    }
+}
+
+/* Wider phones on their side draw full-size shapes, with longer corners */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 769px) and (max-width: 960px) {
+    .ui-overlay header {
+        padding-bottom: 40px;
+    }
+}

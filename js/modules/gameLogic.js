@@ -9,7 +9,7 @@
 import gameState from './gameState.js';
 import { elements } from './elements.js';
 import { gameConfig } from './config.js';
-import { getRandomItem, getRandomNumber, shuffleArray, announceTo } from './utils.js';
+import { getRandomItem, getRandomNumber, placeInSpan, shuffleArray, announceTo } from './utils.js';
 import { clearGameBoard, createTargetShape, renderShapes, resizeConfettiCanvas } from './rendering.js';
 
 /**
@@ -332,7 +332,10 @@ export function generateGameShapes(count, targetShapeType) {
 
             // Random position with edge margin
             const edgeMargin = 20;
-            const posX = getRandomNumber(edgeMargin, boardWidth - shapeSize - edgeMargin);
+            // Rectangles and ovals are drawn half as wide again; a small board (phones)
+            // places more shapes this way, so allow for it
+            const shapeWidth = shapeType === 'rectangle' || shapeType === 'oval' ? shapeSize * 1.5 : shapeSize;
+            const posX = getRandomNumber(edgeMargin, boardWidth - shapeWidth - edgeMargin);
             const posY = getRandomNumber(edgeMargin, boardHeight - shapeSize - edgeMargin);
 
             let zIndex = isMatch ? 20 : Math.floor(Math.random() * 10) + 1;
@@ -404,8 +407,8 @@ export function generateGameShapes(count, targetShapeType) {
             const margin = Math.max(30, shape.size / 2);
 
             // Place within the quadrant with some randomness
-            shape.x = getRandomNumber(quadrant.minX + margin, quadrant.maxX - shape.size - margin);
-            shape.y = getRandomNumber(quadrant.minY + margin, quadrant.maxY - shape.size - margin);
+            shape.x = placeInSpan(quadrant.minX, quadrant.maxX, shape.size, margin);
+            shape.y = placeInSpan(quadrant.minY, quadrant.maxY, shape.size, margin);
         }
     }
 
@@ -1019,6 +1022,9 @@ export function loadHighScoresByMode(mode) {
 export function ensureGameBoardDimensions() {
     // Get the game board element
     const gameBoard = elements.gameBoard;
+
+    // Drop an earlier forced height, so it does not outlive the screen it was for
+    gameBoard.style.height = '';
 
     // Set minimum dimensions
     gameBoard.style.minHeight = '300px';
