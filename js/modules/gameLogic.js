@@ -9,7 +9,7 @@
 import gameState from './gameState.js';
 import { elements } from './elements.js';
 import { gameConfig } from './config.js';
-import { getRandomItem, getRandomNumber, shuffleArray, announceTo } from './utils.js';
+import { getRandomItem, getRandomNumber, placeInSpan, shuffleArray, announceTo } from './utils.js';
 import { clearGameBoard, createTargetShape, renderShapes, resizeConfettiCanvas } from './rendering.js';
 
 /**
@@ -330,10 +330,14 @@ export function generateGameShapes(count, targetShapeType) {
 
             const shapeSize = getRandomNumber(minSize, maxSize);
 
-            // Random position with edge margin
+            // Random position with edge margin; the shape is centred where the board
+            // is too small for the margin
             const edgeMargin = 20;
-            const posX = getRandomNumber(edgeMargin, boardWidth - shapeSize - edgeMargin);
-            const posY = getRandomNumber(edgeMargin, boardHeight - shapeSize - edgeMargin);
+            // Rectangles and ovals are drawn half as wide again; a small board (phones)
+            // places more shapes this way, so allow for it
+            const shapeWidth = shapeType === 'rectangle' || shapeType === 'oval' ? shapeSize * 1.5 : shapeSize;
+            const posX = placeInSpan(0, boardWidth, shapeWidth, edgeMargin);
+            const posY = placeInSpan(0, boardHeight, shapeSize, edgeMargin);
 
             let zIndex = isMatch ? 20 : Math.floor(Math.random() * 10) + 1;
 
@@ -404,10 +408,16 @@ export function generateGameShapes(count, targetShapeType) {
             const margin = Math.max(30, shape.size / 2);
 
             // Place within the quadrant with some randomness
-            shape.x = getRandomNumber(quadrant.minX + margin, quadrant.maxX - shape.size - margin);
-            shape.y = getRandomNumber(quadrant.minY + margin, quadrant.maxY - shape.size - margin);
+            shape.x = placeInSpan(quadrant.minX, quadrant.maxX, shape.size, margin);
+            shape.y = placeInSpan(quadrant.minY, quadrant.maxY, shape.size, margin);
         }
     }
+
+    // A very low board (a narrow phone on its side) is shallower than some of the
+    // placements above assume, so keep each shape between its top and bottom
+    gameState.shapes.forEach(shape => {
+        shape.y = Math.max(0, Math.min(shape.y, boardHeight - shape.size));
+    });
 
     // Ensure shapes have proper z-index values
     gameState.shapes.forEach(shape => {
@@ -1019,6 +1029,9 @@ export function loadHighScoresByMode(mode) {
 export function ensureGameBoardDimensions() {
     // Get the game board element
     const gameBoard = elements.gameBoard;
+
+    // Drop an earlier forced height, so it does not outlive the screen it was for
+    gameBoard.style.height = '';
 
     // Set minimum dimensions
     gameBoard.style.minHeight = '300px';

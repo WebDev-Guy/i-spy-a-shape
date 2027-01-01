@@ -39,6 +39,21 @@ export function getRandomNumber(min, max) {
 }
 
 /**
+ * A random position in a span, keeping the margin from both ends. A small board
+ * (phones) may leave no room for the margin; the item is then centred.
+ * @param {number} start - Start of the span
+ * @param {number} end - End of the span
+ * @param {number} size - Size of the item being placed
+ * @param {number} margin - Space to keep from both ends
+ * @returns {number} Position of the item's leading edge, never before start
+ */
+export function placeInSpan(start, end, size, margin) {
+    const low = start + margin;
+    const high = end - size - margin;
+    return low <= high ? getRandomNumber(low, high) : Math.max(start, (start + end - size) / 2);
+}
+
+/**
  * Shuffles an array in place using the Fisher-Yates algorithm.
  * Modifies the original array rather than creating a copy.
  * @param {Array} array - The array to shuffle (modified in place)

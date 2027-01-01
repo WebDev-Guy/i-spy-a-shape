@@ -20,6 +20,7 @@
   ],
   "type": "module",
   "scripts": {
-    "start": "npx http-server -p 8000 -o"
+    "start": "npx http-server -p 8000 -o",
+    "test": "node --test"
   }
 }
