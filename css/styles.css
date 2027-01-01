@@ -1171,7 +1171,9 @@ header {
         position: relative;
         flex: 1;
         height: auto !important;
-        min-height: 0 !important;
+        /* The smallest board the script places shapes on. Any lower and it retries
+           without end, leaving the round empty. */
+        min-height: 100px !important;
     }
 
     .ui-overlay header {
@@ -1264,6 +1266,14 @@ header {
         min-width: 60px;
         height: 60px;
         margin: 0;
+    }
+}
+
+/* Narrow phones: an oval or rectangle target widens the banner, so leave room
+   for its ribbon ends */
+@media (max-width: 480px) {
+    .target-shape-container {
+        margin: 0 16px;
     }
 }
 

@@ -330,13 +330,14 @@ export function generateGameShapes(count, targetShapeType) {
 
             const shapeSize = getRandomNumber(minSize, maxSize);
 
-            // Random position with edge margin
+            // Random position with edge margin; the shape is centred where the board
+            // is too small for the margin
             const edgeMargin = 20;
             // Rectangles and ovals are drawn half as wide again; a small board (phones)
             // places more shapes this way, so allow for it
             const shapeWidth = shapeType === 'rectangle' || shapeType === 'oval' ? shapeSize * 1.5 : shapeSize;
-            const posX = getRandomNumber(edgeMargin, boardWidth - shapeWidth - edgeMargin);
-            const posY = getRandomNumber(edgeMargin, boardHeight - shapeSize - edgeMargin);
+            const posX = placeInSpan(0, boardWidth, shapeWidth, edgeMargin);
+            const posY = placeInSpan(0, boardHeight, shapeSize, edgeMargin);
 
             let zIndex = isMatch ? 20 : Math.floor(Math.random() * 10) + 1;
 
@@ -411,6 +412,12 @@ export function generateGameShapes(count, targetShapeType) {
             shape.y = placeInSpan(quadrant.minY, quadrant.maxY, shape.size, margin);
         }
     }
+
+    // A very low board (a narrow phone on its side) is shallower than some of the
+    // placements above assume, so keep each shape between its top and bottom
+    gameState.shapes.forEach(shape => {
+        shape.y = Math.max(0, Math.min(shape.y, boardHeight - shape.size));
+    });
 
     // Ensure shapes have proper z-index values
     gameState.shapes.forEach(shape => {
